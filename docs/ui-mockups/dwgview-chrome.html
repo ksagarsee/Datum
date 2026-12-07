@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>DwgView chrome</title>
+<script>
+  document.documentElement.dataset.view = new URLSearchParams(location.search).get("v") || "desk";
+</script>
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --quiet: #5c564c;
+    --faint: #8a8174;
+    --desk: #ebe4d6;
+    --sheet: #fffcf7;
+    --line: #e4d9c8;
+    --card: rgba(255, 252, 247, 0.94);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1440px; height: 900px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: white;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+  svg.icon { width: 20px; height: 20px; display: block; }
+  html:not([data-view="desk"]) .desk,
+  html:not([data-view="table"]) .table,
+  html:not([data-view="quiet"]) .quiet,
+  html:not([data-view="rail"]) .rail { display: none; }
+
+  .screen { width: 1440px; height: 900px; position: relative; overflow: hidden; }
+  .viewport { position: relative; background: white; overflow: hidden; }
+  .viewport svg.plan { width: 100%; height: 100%; display: block; }
+
+  .tool {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: grid; place-items: center; color: var(--ink);
+  }
+  .tool.on { background: rgba(26, 26, 26, 0.08); }
+
+  .layers {
+    width: 228px; padding: 8px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(48, 36, 18, 0.12);
+  }
+  .layers header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 6px 8px 8px;
+  }
+  .layers header b { font-size: 13px; font-weight: 650; }
+  .layers header span { font-size: 12px; color: var(--faint); }
+  .layer {
+    height: 32px; display: flex; align-items: center; gap: 10px;
+    padding: 0 8px; border-radius: 8px; font-size: 13px;
+  }
+  .layer.off { color: var(--faint); }
+  .swatch { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .layer .name { flex: 1; }
+  .tick {
+    width: 16px; height: 16px; border-radius: 4px;
+    border: 1.5px solid #1a1a1a; display: grid; place-items: center;
+  }
+  .layer.off .tick { border-color: #c4baac; }
+  .tick svg { width: 12px; height: 12px; }
+
+  /* Desk */
+  .desk { background: var(--desk); }
+  .desk-top {
+    height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 28px;
+  }
+  .desk-top .name { font-size: 15px; font-weight: 650; }
+  .desk-top .rev { font-size: 13px; color: var(--quiet); }
+  .desk-stage { position: absolute; left: 16px; right: 16px; top: 48px; bottom: 16px; }
+  .desk .sheet {
+    width: 100%; height: 100%; background: var(--sheet); border-radius: 2px;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.8) inset, 0 18px 50px rgba(48, 36, 18, 0.14);
+  }
+  .pill {
+    position: absolute; left: 28px; top: 68px;
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 6px; border-radius: 16px;
+    background: rgba(255, 252, 247, 0.94);
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 28px rgba(48, 36, 18, 0.1);
+  }
+  .desk .layers { position: absolute; left: 86px; top: 68px; }
+
+  /* Light table */
+  .table { background: #221f1c; color: #f3efe8; }
+  .table-bar {
+    height: 52px; display: flex; align-items: center; padding: 0 18px 0 22px; gap: 14px;
+  }
+  .table-bar .name { font-size: 14px; font-weight: 600; letter-spacing: 0.01em; }
+  .table-bar .meta { color: #9a9288; font-size: 12px; }
+  .table-bar .spacer { flex: 1; }
+  .table-actions {
+    display: flex; gap: 2px; padding: 4px;
+    background: #2e2a26; border-radius: 12px;
+  }
+  .table .tool { color: #f3efe8; width: 34px; height: 34px; }
+  .table .tool.on { background: #3d3833; }
+  .table-stage { position: absolute; left: 10px; right: 10px; top: 52px; bottom: 36px; }
+  .table .sheet {
+    width: 100%; height: 100%; background: white;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.04);
+  }
+  .table-status {
+    position: absolute; left: 22px; right: 22px; bottom: 0; height: 36px;
+    display: flex; align-items: center; justify-content: space-between;
+    color: #8d857c; font-size: 12px;
+  }
+
+  /* Quiet */
+  .quiet { background: #f6f6f4; }
+  .quiet-bar {
+    height: 52px; display: flex; align-items: center; padding: 0 16px 0 22px; gap: 8px;
+    background: #fbfbfa; border-bottom: 1px solid #e7e7e4;
+  }
+  .quiet-bar .name { font-size: 14px; font-weight: 650; }
+  .quiet-bar .spacer { flex: 1; }
+  .textbtn {
+    height: 32px; padding: 0 12px; border-radius: 8px;
+    font-size: 13px; color: var(--ink);
+  }
+  .textbtn.on { background: #ececea; }
+  .quiet-stage { position: absolute; left: 0; right: 0; top: 52px; bottom: 0; background: white; }
+
+  /* Rail */
+  .rail { background: white; }
+  .rail-stage { position: absolute; inset: 0; }
+  .rail-strip {
+    position: absolute; left: 12px; top: 12px; bottom: 12px; width: 52px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 8px 0;
+    background: rgba(255, 252, 247, 0.92);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(48, 36, 18, 0.08);
+  }
+  .rail-strip .gap { flex: 1; }
+  .rail .layers { position: absolute; left: 76px; top: 12px; }
+  .filechip {
+    position: absolute; left: 76px; bottom: 16px;
+    height: 32px; display: flex; align-items: center; padding: 0 12px;
+    background: rgba(255, 252, 247, 0.92);
+    border: 1px solid var(--line); border-radius: 10px;
+    font-size: 12px; color: var(--quiet);
+    box-shadow: 0 8px 20px rgba(48, 36, 18, 0.06);
+  }
+</style>
+</head>
+<body>
+
+<template id="plan">
+  <svg class="plan" viewBox="0 0 1360 800" preserveAspectRatio="xMidYMid meet">
+    <rect width="1360" height="800" fill="#ffffff"/>
+    <g fill="none" stroke="#1c1c1c" stroke-linecap="square">
+      <rect x="48" y="36" width="1264" height="728" stroke-width="1.4"/>
+      <rect x="60" y="48" width="1240" height="704" stroke-width="0.45"/>
+      <path d="M78 150h250v150h-250z" stroke-width="1.15"/>
+      <path d="M108 176h78v48h-78z M206 176h92v96h-92z" stroke-width="0.8"/>
+      <path d="M118 236h58 M118 250h58 M220 210h64 M220 226h64 M220 242h64" stroke-width="0.45"/>
+      <path d="M390 168h210v116h-210z" stroke-width="1.05"/>
+      <path d="M414 192h70v68h-70z M500 192h76v40h-76z" stroke-width="0.7"/>
+      <path d="M660 120h280v210h-280z" stroke-width="1.15"/>
+      <path d="M688 148h224v154h-224z" stroke-width="0.7"/>
+      <circle cx="800" cy="225" r="28" stroke-width="0.8"/>
+      <path d="M1000 150h220v90h-220z" stroke-width="1"/>
+      <path d="M1024 168h70v54h-70z M1110 168h86v28h-86z" stroke-width="0.7"/>
+      <path d="M120 390h980" stroke="#1f8a42" stroke-width="0.7"/>
+      <path d="M120 398h980" stroke="#1f8a42" stroke-width="0.7"/>
+      <path d="M430 80v520" stroke="#e07a2f" stroke-width="0.7"/>
+      <path d="M860 80v430" stroke="#e07a2f" stroke-width="0.7"/>
+      <path d="M78 560h430v150h-430z" stroke-width="0.9"/>
+      <path d="M98 584h160v100h-160z M278 584h200v40h-200z M278 636h200v48h-200z" stroke-width="0.65"/>
+      <path d="M560 520h250v70h-250z" stroke-width="0.85"/>
+      <path d="M980 455h250v145h-250z" stroke-width="1.05"/>
+      <path d="M1004 476h202v58h-202z M1004 546h90v36h-90z M1110 546h96v36h-96z" stroke-width="0.7"/>
+      <path d="M860 640h452v96h-452z M860 672h452 M1088 640v96" stroke-width="0.6"/>
+    </g>
+    <g fill="#1c1c1c" font-family="Segoe UI, sans-serif">
+      <text x="495" y="230" font-size="22" font-weight="650" text-anchor="middle">UNLOAD</text>
+      <text x="800" y="114" font-size="16" font-weight="650" text-anchor="middle">TANK POWDER BOOTH</text>
+      <text x="1110" y="138" font-size="13" text-anchor="middle">LOAD</text>
+      <text x="878" y="662" font-size="13" font-weight="650">WASHER OVERALL</text>
+      <text x="1104" y="662" font-size="13">REV A1</text>
+      <text x="878" y="712" font-size="12" fill="#5c564c">7647B01</text>
+      <text x="1104" y="712" font-size="12" fill="#5c564c">SHEET 1</text>
+    </g>
+  </svg>
+</template>
+
+<section class="screen desk">
+  <header class="desk-top">
+    <div class="name">7647B01 Washer Overall</div>
+    <div class="rev">REV A1</div>
+  </header>
+  <div class="desk-stage">
+    <div class="sheet viewport"></div>
+  </div>
+  <div class="pill">
+    <button class="tool" title="Open">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7.5h6l2 2H21v9H3z"/></svg>
+    </button>
+    <button class="tool" title="Fit">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+    </button>
+    <button class="tool on" title="Layers">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/></svg>
+    </button>
+  </div>
+  <aside class="layers">
+    <header><b>Layers</b><span>6</span></header>
+    <div class="layer"><i class="swatch" style="background:#1c1c1c"></i><span class="name">EQUIPMENT</span><i class="tick"><svg viewBox="0 0 12 12" fill="none" stroke="#1a1a1a" stroke-width="1.8"><path d="M2 6l3 3 5-5"/></svg></i></div>
+    <div class="layer"><i class="swatch" style="background:#1c1c1c"></i><span class="name">NOTES</span><i class="tick"><svg viewBox="0 0 12 12" fill="none" stroke="#1a1a1a" stroke-width="1.8"><path d="M2 6l3 3 5-5"/></svg></i></div>
+    <div class="layer"><i class="swatch" style="background:#c4554a"></i><span class="name">DIMENSIONS</span><i class="tick"><svg viewBox="0 0 12 12" fill="none" stroke="#1a1a1a" stroke-width="1.8"><path d="M2 6l3 3 5-5"/></svg></i></div>
+    <div class="layer"><i class="swatch" style="background:#1f8a42"></i><span class="name">CENTER</span><i class="tick"><svg viewBox="0 0 12 12" fill="none" stroke="#1a1a1a" stroke-width="1.8"><path d="M2 6l3 3 5-5"/></svg></i></div>
+    <div class="layer off"><i class="swatch" style="background:#b7b1a8"></i><span class="name">HIDDEN</span><i class="tick"></i></div>
+    <div class="layer"><i class="swatch" style="background:#1c1c1c"></i><span class="name">BORDER</span><i class="tick"><svg viewBox="0 0 12 12" fill="none" stroke="#1a1a1a" stroke-width="1.8"><path d="M2 6l3 3 5-5"/></svg></i></div>
+  </aside>
+</section>
+
+<section class="screen table">
+  <header class="table-bar">
+    <div class="name">7647B01 Washer Overall</div>
+    <div class="meta">REV A1</div>
+    <div class="spacer"></div>
+    <div class="table-actions">
+      <button class="tool" title="Open">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7.5h6l2 2H21v9H3z"/></svg>
+      </button>
+      <button class="tool" title="Fit">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+      </button>
+      <button class="tool" title="Layers">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="table-stage">
+    <div class="sheet viewport"></div>
+  </div>
+  <footer class="table-status">
+    <span>533,993 segments</span>
+    <span>Drag to pan, wheel to zoom</span>
+  </footer>
+</section>
+
+<section class="screen quiet">
+  <header class="quiet-bar">
+    <div class="name">7647B01 Washer Overall</div>
+    <div class="spacer"></div>
+    <button class="textbtn">Open</button>
+    <button class="textbtn">Fit</button>
+    <button class="textbtn on">Layers</button>
+  </header>
+  <div class="quiet-stage viewport"></div>
+</section>
+
+<section class="screen rail">
+  <div class="rail-stage viewport"></div>
+  <aside class="rail-strip">
+    <button class="tool" title="Open">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7.5h6l2 2H21v9H3z"/></svg>
+    </button>
+    <button class="tool" title="Fit">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+    </button>
+    <button class="tool on" title="Layers">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/></svg>
+    </button>
+    <div class="gap"></div>
+  </aside>
+  <aside class="layers">
+    <header><b>Layers</b><span>6</span></header>
+    <div class="layer"><i class="swatch" style="background:#1c1c1c"></i><span class="name">EQUIPMENT</span><i class="tick"><svg viewBox="0 0 12 12" fill="none" stroke="#1a1a1a" stroke-width="1.8"><path d="M2 6l3 3 5-5"/></svg></i></div>
+    <div class="layer"><i class="swatch" style="background:#1c1c1c"></i><span class="name">NOTES</span><i class="tick"><svg viewBox="0 0 12 12" fill="none" stroke="#1a1a1a" stroke-width="1.8"><path d="M2 6l3 3 5-5"/></svg></i></div>
+    <div class="layer"><i class="swatch" style="background:#c4554a"></i><span class="name">DIMENSIONS</span><i class="tick"><svg viewBox="0 0 12 12" fill="none" stroke="#1a1a1a" stroke-width="1.8"><path d="M2 6l3 3 5-5"/></svg></i></div>
+    <div class="layer"><i class="swatch" style="background:#1f8a42"></i><span class="name">CENTER</span><i class="tick"><svg viewBox="0 0 12 12" fill="none" stroke="#1a1a1a" stroke-width="1.8"><path d="M2 6l3 3 5-5"/></svg></i></div>
+    <div class="layer off"><i class="swatch" style="background:#b7b1a8"></i><span class="name">HIDDEN</span><i class="tick"></i></div>
+    <div class="layer"><i class="swatch" style="background:#1c1c1c"></i><span class="name">BORDER</span><i class="tick"><svg viewBox="0 0 12 12" fill="none" stroke="#1a1a1a" stroke-width="1.8"><path d="M2 6l3 3 5-5"/></svg></i></div>
+  </aside>
+  <div class="filechip">7647B01 Washer Overall</div>
+</section>
+
+<script>
+  document.querySelectorAll(".viewport").forEach((node) => {
+    node.append(document.getElementById("plan").content.cloneNode(true));
+  });
+</script>
+</body>
+</html>

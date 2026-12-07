@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>DwgView names</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1440px; height: 820px; overflow: hidden; }
+  body {
+    background: #ebe4d6;
+    color: #1a1a1a;
+    font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", sans-serif;
+  }
+  main {
+    height: 820px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+    padding: 64px 56px 48px;
+  }
+  article { display: flex; flex-direction: column; align-items: flex-start; }
+  .tile { width: 220px; height: 220px; }
+  .tile svg { width: 220px; height: 220px; display: block; }
+  h2 { margin: 28px 0 8px; font-size: 28px; font-weight: 650; letter-spacing: -0.03em; }
+  p { margin: 0; max-width: 280px; font-size: 16px; line-height: 1.4; color: #5c564c; }
+  .small { margin-top: 28px; display: flex; align-items: center; gap: 14px; color: #8a8174; font-size: 13px; }
+  .small svg { width: 32px; height: 32px; display: block; }
+</style>
+</head>
+<body>
+<main>
+  <article>
+    <div class="tile">
+      <svg viewBox="0 0 256 256" id="plot">
+        <rect width="256" height="256" rx="56" fill="#e6dfd2"/>
+        <rect x="52" y="40" width="152" height="176" rx="6" fill="#fffcf7" stroke="#1a1a1a" stroke-width="8"/>
+        <path d="M128 168h76M164 168v48" fill="none" stroke="#1a1a1a" stroke-width="6"/>
+      </svg>
+    </div>
+    <h2>Plot</h2>
+    <p>The sheet you look at, which is what the shop already calls it.</p>
+    <div class="small"><svg viewBox="0 0 256 256"><use href="#plot"/></svg>At taskbar size</div>
+  </article>
+  <article>
+    <div class="tile">
+      <svg viewBox="0 0 256 256" id="linen">
+        <rect width="256" height="256" rx="56" fill="#e6dfd2"/>
+        <path d="M52 46h108l44 44v126H52z" fill="#fffcf7" stroke="#1a1a1a" stroke-width="8" stroke-linejoin="round"/>
+        <path d="M160 46v44h44" fill="#f3e6c4" stroke="#1a1a1a" stroke-width="8" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2>Linen</h2>
+    <p>The cloth a drawing used to live on. Same warmth as the desk.</p>
+    <div class="small"><svg viewBox="0 0 256 256"><use href="#linen"/></svg>At taskbar size</div>
+  </article>
+  <article>
+    <div class="tile">
+      <svg viewBox="0 0 256 256" id="register">
+        <rect width="256" height="256" rx="56" fill="#e6dfd2"/>
+        <circle cx="128" cy="128" r="58" fill="none" stroke="#1a1a1a" stroke-width="12"/>
+        <path d="M128 52v152M52 128h152" fill="none" stroke="#1a1a1a" stroke-width="12" stroke-linecap="square"/>
+      </svg>
+    </div>
+    <h2>Register</h2>
+    <p>The printer’s mark for lining a sheet up. The closest cousin to Swash.</p>
+    <div class="small"><svg viewBox="0 0 256 256"><use href="#register"/></svg>At taskbar size</div>
+  </article>
+  <article>
+    <div class="tile">
+      <svg viewBox="0 0 256 256" id="datum">
+        <rect width="256" height="256" rx="56" fill="#e6dfd2"/>
+        <path d="M48 168h160" fill="none" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/>
+        <path d="M128 64l52 96H76z" fill="#e4b43a" stroke="#1a1a1a" stroke-width="8" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2>Datum</h2>
+    <p>The line the rest of the drawing is measured from.</p>
+    <div class="small"><svg viewBox="0 0 256 256"><use href="#datum"/></svg>At taskbar size</div>
+  </article>
+</main>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:DwgView.App"
+        x:Class="DwgView.App.MainWindow"
+        Title="Datum"
+        Icon="avares://DwgView/Assets/datum.png"
+        Width="1280"
+        Height="800"
+        MinWidth="720"
+        MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        Background="#EBE4D6"
+        FontFamily="Segoe UI Variable Text, Segoe UI Variable, Segoe UI">
+  <Window.Styles>
+    <Style Selector="Button.tool, ToggleButton.tool">
+      <Setter Property="Width" Value="36"/>
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#1A1A1A"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="face" Background="{TemplateBinding Background}" CornerRadius="10">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.tool:pointerover, ToggleButton.tool:pointerover">
+      <Setter Property="Background" Value="#0F1A1A1A"/>
+    </Style>
+    <Style Selector="ToggleButton.tool:checked">
+      <Setter Property="Background" Value="#141A1A1A"/>
+    </Style>
+    <Style Selector="Button.tool:focus /template/ Border#face, ToggleButton.tool:focus /template/ Border#face">
+      <Setter Property="BoxShadow" Value="0 0 0 1 #8A8174"/>
+    </Style>
+    <Style Selector="CheckBox.layer">
+      <Setter Property="Foreground" Value="#1A1A1A"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="MinHeight" Value="32"/>
+      <Setter Property="Padding" Value="8,0"/>
+      <Setter Property="Margin" Value="0"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="row" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}">
+            <Grid ColumnDefinitions="*,16" Height="32">
+              <ContentPresenter Name="PART_ContentPresenter"
+                                Grid.Column="0"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding Content}"
+                                Foreground="{TemplateBinding Foreground}"/>
+              <Border Name="box"
+                      Grid.Column="1"
+                      Width="16"
+                      Height="16"
+                      CornerRadius="4"
+                      BorderThickness="1.5"
+                      BorderBrush="#1A1A1A"
+                      VerticalAlignment="Center">
+                <Path Name="tick"
+                      IsVisible="False"
+                      Data="M1.5,6.2 L4.4,9.2 L10.5,2.6"
+                      Stroke="#1A1A1A"
+                      StrokeThickness="1.6"
+                      StrokeLineCap="Round"
+                      StrokeJoin="Round"
+                      Width="12"
+                      Height="12"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"/>
+              </Border>
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="CheckBox.layer:pointerover /template/ Border#row">
+      <Setter Property="Background" Value="#0A1A1A1A"/>
+    </Style>
+    <Style Selector="CheckBox.layer:checked /template/ Path#tick">
+      <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="CheckBox.layer:unchecked /template/ Border#box">
+      <Setter Property="BorderBrush" Value="#C4BAAC"/>
+    </Style>
+    <Style Selector="CheckBox.layer.off">
+      <Setter Property="Foreground" Value="#8A8174"/>
+    </Style>
+    <Style Selector="Button.page">
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="Background" Value="#F7F1E8"/>
+      <Setter Property="Foreground" Value="#5C564C"/>
+      <Setter Property="BorderBrush" Value="#E4D9C8"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="8"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.page:pointerover">
+      <Setter Property="Background" Value="#FFFCF7"/>
+      <Setter Property="BorderBrush" Value="#D4C8B4"/>
+    </Style>
+    <Style Selector="Button.page.on">
+      <Setter Property="Background" Value="#FFFCF7"/>
+      <Setter Property="Foreground" Value="#1A1A1A"/>
+      <Setter Property="BorderBrush" Value="#C4B6A2"/>
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <Grid DockPanel.Dock="Top" Height="48" Margin="28,0" ColumnDefinitions="*,Auto">
+      <TextBlock Name="FileName"
+                 Text="No drawing"
+                 FontSize="15"
+                 FontWeight="SemiBold"
+                 Foreground="#5C564C"
+                 VerticalAlignment="Center"
+                 TextTrimming="CharacterEllipsis"/>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+        <ProgressBar Name="OpenProgress"
+                     IsVisible="False"
+                     IsIndeterminate="False"
+                     Width="168"
+                     MinWidth="168"
+                     Height="4"
+                     MinHeight="4"
+                     Margin="16,0,0,0"
+                     Padding="0"
+                     BorderThickness="0"
+                     CornerRadius="2"
+                     Foreground="#5C564C"
+                     Background="#E4D9C8"
+                     VerticalAlignment="Center"/>
+        <TextBlock Name="Status"
+                   IsVisible="False"
+                   Margin="16,0,0,0"
+                   FontSize="13"
+                   Foreground="#5C564C"
+                   VerticalAlignment="Center"/>
+      </StackPanel>
+    </Grid>
+    <ScrollViewer Name="PageBar"
+                  DockPanel.Dock="Bottom"
+                  Height="56"
+                  IsVisible="False"
+                  HorizontalScrollBarVisibility="Auto"
+                  VerticalScrollBarVisibility="Disabled"
+                  Margin="28,0,16,8">
+      <StackPanel Name="PageTabs" Orientation="Horizontal" Spacing="6" Margin="0,6,0,16"/>
+    </ScrollViewer>
+    <Grid Margin="16,0,16,8">
+      <Border Background="#FFFCF7" CornerRadius="2" BoxShadow="0 18 40 0 #24302412">
+        <local:DwgCanvas Name="View"/>
+      </Border>
+      <Border HorizontalAlignment="Left"
+              VerticalAlignment="Top"
+              Margin="12,20,0,0"
+              Padding="6"
+              Background="#F0FFFCF7"
+              BorderBrush="#E4D9C8"
+              BorderThickness="1"
+              CornerRadius="16"
+              BoxShadow="0 10 28 0 #1A302412">
+        <StackPanel Orientation="Vertical" Spacing="2">
+          <Button Name="OpenButton" Classes="tool" Click="OpenClicked" ToolTip.Tip="Open" AutomationProperties.Name="Open">
+            <Viewbox Width="20" Height="20">
+              <Canvas Width="24" Height="24">
+                <Path Classes="icon" Fill="Transparent" Stroke="#1A1A1A" StrokeThickness="1.7" StrokeJoin="Round" StrokeLineCap="Round"
+                      Data="M3,7.5 H9 L11,9.5 H21 V18.5 H3 Z"/>
+              </Canvas>
+            </Viewbox>
+          </Button>
+          <Button Name="FitButton" Classes="tool" Click="FitClicked" ToolTip.Tip="Fit" AutomationProperties.Name="Fit">
+            <Viewbox Width="20" Height="20">
+              <Canvas Width="24" Height="24">
+                <Path Fill="Transparent" Stroke="#1A1A1A" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round"
+                      Data="M9,4 H4 V9 M15,4 H20 V9 M9,20 H4 V15 M15,20 H20 V15"/>
+              </Canvas>
+            </Viewbox>
+          </Button>
+          <ToggleButton Name="LayerButton" Classes="tool" IsCheckedChanged="LayersToggled" ToolTip.Tip="Layers" AutomationProperties.Name="Layers">
+            <Viewbox Width="20" Height="20">
+              <Canvas Width="24" Height="24">
+                <Path Fill="Transparent" Stroke="#1A1A1A" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round"
+                      Data="M12,4 L20,8 L12,12 L4,8 Z M4,12 L12,16 L20,12 M4,16 L12,20 L20,16"/>
+              </Canvas>
+            </Viewbox>
+          </ToggleButton>
+        </StackPanel>
+      </Border>
+      <Border Name="LayerCard"
+              IsVisible="False"
+              Width="228"
+              MaxHeight="440"
+              HorizontalAlignment="Left"
+              VerticalAlignment="Top"
+              Margin="70,20,0,0"
+              Padding="8,8,8,6"
+              Background="#F0FFFCF7"
+              BorderBrush="#E4D9C8"
+              BorderThickness="1"
+              CornerRadius="14"
+              BoxShadow="0 16 40 0 #1F302412"
+              PointerWheelChanged="LayerCardWheel">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="8,4,8,6">
+            <TextBlock Text="Layers" FontSize="13" FontWeight="SemiBold" Foreground="#1A1A1A"/>
+            <TextBlock Name="LayerCount" Grid.Column="1" FontSize="12" Foreground="#8A8174" VerticalAlignment="Center"/>
+          </Grid>
+          <TextBlock Name="LayerEmpty"
+                     DockPanel.Dock="Top"
+                     Text="Open a drawing"
+                     FontSize="13"
+                     Foreground="#8A8174"
+                     Margin="8,2,8,8"/>
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <ItemsControl Name="LayerList"/>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</Window>
