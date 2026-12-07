@@ -3,6 +3,10 @@ using SkiaSharp;
 
 namespace DwgView.App;
 
+/// <summary>
+/// Paints one scene with Skia. Segments sit in a grid so a zoomed view does not walk the whole file.
+/// Lineweights at or below 0.25 mm stay hairlines. Heavier weights are drawn wider.
+/// </summary>
 sealed class WorldDraw : IDisposable
 {
     readonly DwgScene _scene;

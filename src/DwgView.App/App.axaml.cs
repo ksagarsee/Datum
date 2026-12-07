@@ -4,6 +4,7 @@ using Avalonia.Markup.Xaml;
 
 namespace DwgView.App;
 
+/// <summary>Avalonia application. The window title and icon are Datum. The assembly name stays DwgView.</summary>
 public partial class App : Application
 {
     public override void Initialize() => AvaloniaXamlLoader.Load(this);

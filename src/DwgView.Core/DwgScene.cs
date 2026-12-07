@@ -7,20 +7,46 @@ using CSMath;
 
 namespace DwgView.Core;
 
+/// <summary>
+/// One opened drawing, flattened for viewing. Model-space geometry is stored here.
+/// Each paper layout is a <see cref="DwgPage"/> with its own geometry and viewports.
+/// </summary>
 public sealed partial class DwgScene
 {
+    /// <summary>Full path of the DWG that was read.</summary>
     public required string Path { get; init; }
+
+    /// <summary>File name shown in the window.</summary>
     public required string Name { get; init; }
+
+    /// <summary>Layers in table order. Index matches <see cref="Seg.Layer"/> and <see cref="Label.Layer"/>.</summary>
     public LayerInfo[] Layers { get; init; } = [];
+
+    /// <summary>Model-space strokes, in drawing units. Y points up.</summary>
     public Seg[] Segments { get; init; } = [];
+
+    /// <summary>Model-space text that was not stroked from an SHX font.</summary>
     public Label[] Labels { get; init; } = [];
+
+    /// <summary>Model-space fills, such as solids and solid hatches.</summary>
     public Patch[] Patches { get; init; } = [];
+
+    /// <summary>Dash patterns. <see cref="Seg.Dash"/> is a 1-based index into this list. Zero means a solid stroke.</summary>
     public float[][] Dashes { get; init; } = [];
+
+    /// <summary>Count of ACadSharp read warnings. This is not a count of entities Datum dropped.</summary>
     public int Skipped { get; init; }
+
+    /// <summary>Millimeters in one drawing unit, from INSUNITS. Unitless drawings are treated as inches.</summary>
     public double MillimetersPerUnit { get; init; } = 25.4;
+
+    /// <summary>Bounds of every model-space segment, label, and patch.</summary>
     public Bounds FullBounds { get; init; }
+
+    /// <summary>Model-space fit target. The outer 1% of segment endpoints is dropped so one stray line does not fill the view.</summary>
     public Bounds MainBounds { get; init; }
 
+    /// <summary>Reads <paramref name="path"/> and walks its entities into segments, labels, patches, and pages.</summary>
     public static DwgScene Load(string path)
     {
         var notes = 0;
@@ -72,6 +98,7 @@ public sealed partial class DwgScene
         };
     }
 
+    // Ignore the outer 1% of endpoints. A construction line far from the part would otherwise become the whole view.
     static Bounds PercentileBounds(Seg[] segments)
     {
         if (segments.Length < 32)
@@ -898,14 +925,25 @@ public sealed partial class DwgScene
     }
 }
 
+/// <summary>A layer in the layer list. <paramref name="Argb"/> is the display color. ACI 7 (white) is stored as black.</summary>
 public readonly record struct LayerInfo(string Name, bool Visible, int Argb);
 
+/// <summary>
+/// One straight stroke in drawing units. <paramref name="Width"/> is the lineweight in drawing units, or 0 for a hairline.
+/// <paramref name="Dash"/> is 0 for solid, or a 1-based index into <see cref="DwgScene.Dashes"/>.
+/// </summary>
 public readonly record struct Seg(float X0, float Y0, float X1, float Y1, int Color, int Layer, float Width = 0, ushort Dash = 0);
 
+/// <summary>
+/// Text drawn with Arial because an SHX font or glyph was missing.
+/// <paramref name="Align"/> is horizontal: 0 left, 1 center, 2 right. The anchor sits on the baseline.
+/// </summary>
 public readonly record struct Label(float X, float Y, float Height, float Rotation, string Text, int Color, int Layer, byte Align = 0);
 
+/// <summary>A filled area. <paramref name="Rings"/> holds the start index of each contour in <paramref name="Xs"/> and <paramref name="Ys"/>. The fill is even-odd.</summary>
 public readonly record struct Patch(float[] Xs, float[] Ys, int[] Rings, int Color, int Layer);
 
+/// <summary>An axis-aligned rectangle in drawing units. Empty means the rectangle has no area.</summary>
 public readonly record struct Bounds(float MinX, float MinY, float MaxX, float MaxY)
 {
     public bool IsEmpty => MaxX <= MinX || MaxY <= MinY;

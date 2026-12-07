@@ -11,6 +11,10 @@ using SkiaSharp;
 
 namespace DwgView.App;
 
+/// <summary>
+/// The drawing surface. Drag pans and the wheel zooms. During the gesture the last bitmap is moved.
+/// A new bitmap is drawn after the gesture stops. Y points up, the same way the drawing does.
+/// </summary>
 public sealed class DwgCanvas : Control
 {
     DwgScene? _scene;
@@ -37,6 +41,7 @@ public sealed class DwgCanvas : Control
     bool _awaitingFrame;
     int _openId;
 
+    /// <summary>Raised with the id from <see cref="SetScene"/> when that open's first bitmap is ready.</summary>
     public event Action<int>? FirstFrame;
 
     public DwgCanvas()
@@ -46,6 +51,10 @@ public sealed class DwgCanvas : Control
         Cursor = new Cursor(StandardCursorType.SizeAll);
     }
 
+    /// <summary>
+    /// Shows <paramref name="scene"/>, fitted to model space.
+    /// <paramref name="openId"/> is passed back through <see cref="FirstFrame"/> so an older open cannot clear the progress bar of a newer one.
+    /// </summary>
     public void SetScene(DwgScene scene, bool[] visible, int openId)
     {
         _openId = openId;
@@ -61,6 +70,7 @@ public sealed class DwgCanvas : Control
         RebuildWorld();
     }
 
+    /// <summary>Redraws with a new layer mask. The camera stays where it is.</summary>
     public void SetVisible(bool[] visible)
     {
         _visible = visible;
@@ -72,6 +82,7 @@ public sealed class DwgCanvas : Control
         RebuildWorld();
     }
 
+    /// <summary>Switches to a page tab and fits that page.</summary>
     public void SetPage(int index)
     {
         if (_scene is null || (uint)index >= (uint)_scene.Pages.Length)
@@ -90,6 +101,7 @@ public sealed class DwgCanvas : Control
         Fit(bounds);
     }
 
+    /// <summary>Fits the page that is currently showing.</summary>
     public void FitMain()
     {
         if (_scene is null)

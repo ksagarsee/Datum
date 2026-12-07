@@ -8,6 +8,10 @@ using DwgView.Core;
 
 namespace DwgView.App;
 
+/// <summary>
+/// Datum's window. The corner bar stays up from the start of an open until <see cref="DwgCanvas.FirstFrame"/>.
+/// After a successful open the corner is empty. A failed open leaves the error there.
+/// </summary>
 public partial class MainWindow : Window
 {
     static readonly SolidColorBrush Ink = new(Color.FromRgb(0x1A, 0x1A, 0x1A));

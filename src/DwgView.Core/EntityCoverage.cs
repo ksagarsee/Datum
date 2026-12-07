@@ -285,6 +285,7 @@ public sealed partial class DwgScene
                 scaleY = Math.Abs(leader.BlockContentScale.Y) < 1e-9 ? 1 : leader.BlockContentScale.Y;
             }
 
+            // The block keeps a negative scale, so a mirrored balloon flips. The tag text uses the absolute scale and stays upright.
             var placed = xform.Then(data.BlockContentLocation, data.BlockContentRotation, scaleX, scaleY);
             Walk(block, placed, new HashSet<string>(StringComparer.OrdinalIgnoreCase), 0);
             var parent = Math.Sqrt(xform.A * xform.A + xform.C * xform.C);

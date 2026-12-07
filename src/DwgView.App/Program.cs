@@ -4,6 +4,10 @@ using SkiaSharp;
 
 namespace DwgView.App;
 
+/// <summary>
+/// Desktop entry. A drawing path opens the window.
+/// <c>--snapshot drawing.dwg out.png fit</c> writes a 1400 by 900 PNG and returns. Use <c>page:Name</c> instead of <c>fit</c> for one layout.
+/// </summary>
 sealed class Program
 {
     [STAThread]

@@ -3,15 +3,13 @@ using ACadSharp.Tables;
 
 namespace DwgView.Core;
 
+/// <summary>
+/// Reads AutoCAD SHX shape fonts and the MText codes Datum strokes.
+/// Font files come from each installed Autodesk product's Fonts folder and from the per-user Support folders.
+/// A missing font or glyph falls back to one Arial label for that line.
+/// </summary>
 sealed class ShxFont
 {
-    static readonly string[] Roots =
-    [
-        @"C:\Program Files\Autodesk\AutoCAD 2026\Fonts",
-        @"C:\Program Files\Autodesk\AutoCAD LT 2027\Fonts",
-        @"C:\Users\ksagarsee\AppData\Roaming\Autodesk\AutoCAD 2026\R25.1\enu\Support",
-        @"C:\Users\ksagarsee\AppData\Roaming\Autodesk\AutoCAD LT 2027\R33\enu\Support"
-    ];
 
     static readonly (float X, float Y)[] Directions =
     [
@@ -140,6 +138,8 @@ sealed class ShxFont
         return false;
     }
 
+    // \P starts a line. Braces push and pop the font, height, and width. \H and \W change size.
+    // Font-change runs stay intact. Overline, underline, and strike codes are skipped.
     internal static List<List<Run>> Decode(string value, double baseHeight)
     {
         var lines = new List<List<Run>>();
@@ -324,6 +324,66 @@ sealed class ShxFont
         return null;
     }
 
+    static IEnumerable<string> FontRoots()
+    {
+        foreach (var special in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 })
+        {
+            var autodesk = Path.Combine(Environment.GetFolderPath(special), "Autodesk");
+            if (!Directory.Exists(autodesk))
+            {
+                continue;
+            }
+
+            IEnumerable<string> products;
+            try
+            {
+                products = Directory.EnumerateDirectories(autodesk);
+            }
+            catch (IOException)
+            {
+                continue;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                continue;
+            }
+
+            foreach (var product in products)
+            {
+                var fonts = Path.Combine(product, "Fonts");
+                if (Directory.Exists(fonts))
+                {
+                    yield return fonts;
+                }
+            }
+        }
+
+        var roaming = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Autodesk");
+        if (!Directory.Exists(roaming))
+        {
+            yield break;
+        }
+
+        IEnumerable<string> support;
+        try
+        {
+            support = Directory.EnumerateDirectories(roaming, "Support", SearchOption.AllDirectories);
+        }
+        catch (IOException)
+        {
+            yield break;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            yield break;
+        }
+
+        foreach (var folder in support)
+        {
+            yield return folder;
+        }
+    }
+
     static Dictionary<string, string> Files()
     {
         if (_files is not null)
@@ -332,7 +392,7 @@ sealed class ShxFont
         }
 
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var root in Roots)
+        foreach (var root in FontRoots())
         {
             try
             {

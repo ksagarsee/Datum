@@ -365,6 +365,10 @@ public sealed partial class DwgScene
     }
 }
 
+/// <summary>
+/// One sheet tab. The model page carries no geometry of its own. The scene holds that.
+/// A paper page stores the title block and the viewports that look into the model.
+/// </summary>
 public sealed class DwgPage
 {
     public required string Name { get; init; }
@@ -377,6 +381,13 @@ public sealed class DwgPage
     public SheetView[] Views { get; init; } = [];
 }
 
+/// <summary>
+/// A paper-space viewport that looks down on the model.
+/// Left, Bottom, Right, and Top are the window on the sheet.
+/// A model point maps to paper as <c>x' = A * x + B * y + E</c> and <c>y' = C * x + D * y + F</c>.
+/// ModelMin and ModelMax bound the model area drawn in the window. Frozen holds layer indexes hidden in this view.
+/// ClipXs and ClipYs, when set, replace the rectangular window with a boundary.
+/// </summary>
 public readonly record struct SheetView(
     float Left,
     float Bottom,
