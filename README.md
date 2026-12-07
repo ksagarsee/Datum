@@ -1,3 +1,5 @@
+Made with Grok Build.
+
 # Datum
 
 Datum is a light Windows viewer for AutoCAD DWG drawings. Open a file, look at model space and the paper layouts, pan and zoom, and turn layers on and off. It reads drawings. It does not edit them.
@@ -24,7 +26,7 @@ A large file shows a short bar in the top right until the first view is up. Afte
 
 ## Download
 
-The [latest release](https://github.com/ksagarsee/Datum/releases/latest) has `Datum.exe`. It needs the [.NET 8 runtime](https://dotnet.microsoft.com/download/dotnet/8.0) on the machine. Windows will say so if the runtime is missing.
+The [latest release](https://github.com/ksagarsee/Datum/releases/latest) has `Datum.exe`. .NET is bundled in that file, so nothing else has to be installed.
 
 Open a drawing by passing its path:
 
@@ -71,10 +73,10 @@ dotnet run --project src/DwgView.App -c Release -- --snapshot samples/plate.dwg 
 dotnet run --project src/DwgView.App -c Release -- --snapshot samples/plate.dwg out.png page:Notes
 ```
 
-Publish a single exe for this PC. The published file is named `DwgView.exe` because that is the assembly name. Rename it to `Datum.exe` if you want the name Windows shows.
+Publish one exe with .NET bundled in. The published file is named `DwgView.exe` because that is the assembly name. Rename it to `Datum.exe` if you want the name Windows shows.
 
 ```text
-dotnet publish src/DwgView.App/DwgView.App.csproj -c Release -r win-x64 --self-contained false -o dist -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+dotnet publish src/DwgView.App/DwgView.App.csproj -c Release -r win-x64 --self-contained true -o dist -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
 ```
 
 ## How the code is split
@@ -89,4 +91,4 @@ SHX fonts are picked up from each Autodesk product's `Fonts` folder under Progra
 
 ## License
 
-No license is included. All rights reserved.
+[MIT](LICENSE)
